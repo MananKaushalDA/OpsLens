@@ -110,7 +110,10 @@ tables = {
     'order_items': order_items,
     'customers': customers,
     'products': products,
-    'sellers': sellers
+    'sellers': sellers,
+    'payments': payments,
+    'reviews': reviews,
+    'category_translation': category_translation
 }
 
 # Generate one consolidated data-type report
@@ -197,3 +200,49 @@ for col in review_date_cols:
     reviews[col] = pd.to_datetime(reviews[col])
 
 print(reviews[review_date_cols].dtypes)
+
+# Missing-value report
+for name, df in tables.items():
+
+    missing = df.isnull().sum()
+    missing = missing[missing > 0]
+
+    print(f'\n--- {name} ---')
+
+    if missing.empty:
+        print('No missing values')
+    else:
+        print(missing)  
+
+# DUPLICATE COMPOSITE KEYS 
+
+print(f"Duplicate order_items composite keys: {order_items.duplicated(subset=['order_id', 'order_item_id']).sum()}")
+
+print(f"Duplicate payments composite keys: {payments.duplicated(subset=['order_id', 'payment_sequential']).sum()}")
+
+print(f"Duplicate review IDs: {reviews['review_id'].duplicated().sum()}")
+
+print(f"Duplicate category names: {category_translation['product_category_name'].duplicated().sum()}")
+
+# Duplicate order_items composite keys: 0
+# Duplicate payments composite keys: 0
+# Duplicate review IDs: 814
+# Duplicate category names: 0
+
+# Investigating 814 duplicate review ids
+
+duplicate_reviews = reviews[reviews['review_id'].duplicated(keep=False)].sort_values('review_id')
+print(duplicate_reviews.head())
+
+#  How many duplicate groups exist?
+print('Duplicate review ID groups:',duplicate_reviews['review_id'].nunique())
+
+# How many rows are involved?
+print('Rows involved:',len(duplicate_reviews))
+
+# Are any complete rows identical?
+print('Exact duplicate rows:',reviews.duplicated().sum())
+
+#  How many different orders are associated with each review ID?
+print(duplicate_reviews.groupby('review_id')['order_id'].nunique().value_counts().sort_index())
+
