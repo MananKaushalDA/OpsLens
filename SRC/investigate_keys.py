@@ -256,3 +256,6 @@ print(
     .sort_values(ascending=False)
 )
 
+review_comparison = duplicate_reviews.drop(columns=['order_id'])
+
+print(review_comparison.duplicated().sum())
