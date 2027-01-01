@@ -246,3 +246,13 @@ print('Exact duplicate rows:',reviews.duplicated().sum())
 #  How many different orders are associated with each review ID?
 print(duplicate_reviews.groupby('review_id')['order_id'].nunique().value_counts().sort_index())
 
+review_variation = duplicate_reviews.groupby('review_id').nunique(dropna=False)
+print(review_variation.head())
+
+variation_flags = review_variation.gt(1)
+
+print(
+    variation_flags.sum()
+    .sort_values(ascending=False)
+)
+
